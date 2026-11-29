@@ -36,7 +36,7 @@
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead>
-                    <tr><th>#</th><th>Exam</th><th>Class</th><th>Subject</th><th>Full Marks</th><th>Pass Marks</th><th>Date</th><th>Actions</th></tr>
+                    <tr><th>#</th><th>Exam</th><th>Class</th><th>Subject</th><th>Written</th><th>MCQ</th><th>Practical</th><th>Full Marks</th><th>Pass Marks</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
                     @forelse($examSubjects as $es)
@@ -45,9 +45,11 @@
                             <td>{{ $es->exam->name ?? '-' }}</td>
                             <td>{{ $es->classRoom->name ?? '-' }}</td>
                             <td>{{ $es->subject->name ?? '-' }}</td>
+                            <td>{{ $es->retained_marks }}</td>
+                            <td>{{ $es->mcq_marks }}</td>
+                            <td>{{ $es->practical_marks ?? '-' }}</td>
                             <td>{{ $es->full_marks }}</td>
                             <td>{{ $es->pass_marks }}</td>
-                            <td>{{ $es->exam_date?->format('d M Y') ?? '-' }}</td>
                             <td>
                                 <a href="{{ route('exam-subjects.show', $es) }}" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
                                 <a href="{{ route('exam-subjects.edit', $es) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
@@ -58,7 +60,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="text-center text-muted py-4">No exam subjects found.</td></tr>
+                        <tr><td colspan="10" class="text-center text-muted py-4">No exam subjects found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

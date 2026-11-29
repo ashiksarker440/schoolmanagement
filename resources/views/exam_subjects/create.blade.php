@@ -57,9 +57,11 @@
                                     <input type="checkbox" id="mainSelectAll">
                                 </th>
                                 <th>Subject</th>
-                                <th style="width: 20%">Full Marks</th>
-                                <th style="width: 20%">Pass Marks</th>
-                                <th style="width: 25%">Exam Date</th>
+                                <th style="width: 14%">Written</th>
+                                <th style="width: 14%">MCQ</th>
+                                <th style="width: 14%">Practical <small class="text-muted">(Optional)</small></th>
+                                <th style="width: 14%">Full Marks</th>
+                                <th style="width: 14%">Pass Marks</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -70,13 +72,19 @@
                                     </td>
                                     <td><strong>{{ $s->name }}</strong></td>
                                     <td>
+                                        <input type="number" name="retained_marks[{{ $s->id }}]" class="form-control form-control-sm" value="{{ \App\Models\Subject::supportsMark($s->mark_type, 'written') ? old('retained_marks.' . $s->id, 0) : 0 }}" min="0" step="0.01" @readonly(!\App\Models\Subject::supportsMark($s->mark_type, 'written')) required>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="mcq_marks[{{ $s->id }}]" class="form-control form-control-sm" value="{{ \App\Models\Subject::supportsMark($s->mark_type, 'mcq') ? old('mcq_marks.' . $s->id, 0) : 0 }}" min="0" step="0.01" @readonly(!\App\Models\Subject::supportsMark($s->mark_type, 'mcq')) required>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="practical_marks[{{ $s->id }}]" class="form-control form-control-sm" value="{{ \App\Models\Subject::supportsMark($s->mark_type, 'practical') ? old('practical_marks.' . $s->id) : 0 }}" min="0" step="0.01" placeholder="Optional" @readonly(!\App\Models\Subject::supportsMark($s->mark_type, 'practical'))>
+                                    </td>
+                                    <td>
                                         <input type="number" name="full_marks[{{ $s->id }}]" class="form-control form-control-sm" value="{{ old('full_marks.' . $s->id, 100) }}" min="1" step="0.01">
                                     </td>
                                     <td>
                                         <input type="number" name="pass_marks[{{ $s->id }}]" class="form-control form-control-sm" value="{{ old('pass_marks.' . $s->id, 33) }}" min="0" step="0.01">
-                                    </td>
-                                    <td>
-                                        <input type="date" name="exam_date[{{ $s->id }}]" class="form-control form-control-sm" value="{{ old('exam_date.' . $s->id) }}">
                                     </td>
                                 </tr>
                             @endforeach
@@ -100,12 +108,12 @@
         const selectAllBtn = document.getElementById('selectAllSubjects');
         const checkboxes = document.querySelectorAll('.subject-checkbox');
 
-        // মেইন চেকবক্স (টেবিলের হেডারে)
+        
         mainCheckbox.addEventListener('change', function () {
             checkboxes.forEach(cb => cb.checked = mainCheckbox.checked);
         });
 
-        // সিলেক্ট অল বাটন
+       
         selectAllBtn.addEventListener('click', function () {
             const isChecked = !Array.from(checkboxes).every(cb => cb.checked);
             checkboxes.forEach(cb => cb.checked = isChecked);

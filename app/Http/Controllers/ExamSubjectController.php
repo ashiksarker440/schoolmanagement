@@ -42,6 +42,17 @@ class ExamSubjectController extends Controller
             'exam_id'           => 'required|exists:exams,id',
             'class_id'          => 'required|exists:classes,id',
             'selected_subjects' => 'required|array|min:1',
+            'selected_subjects.*' => 'required|exists:subjects,id',
+            'retained_marks'   => 'required|array',
+            'retained_marks.*' => 'required|numeric|min:0',
+            'mcq_marks'        => 'required|array',
+            'mcq_marks.*'      => 'required|numeric|min:0',
+            'practical_marks'  => 'nullable|array',
+            'practical_marks.*'=> 'nullable|numeric|min:0',
+            'full_marks'       => 'required|array',
+            'full_marks.*'     => 'required|numeric|min:1',
+            'pass_marks'       => 'required|array',
+            'pass_marks.*'     => 'required|numeric|min:0',
         ]);
 
         $examId     = $validated['exam_id'];
@@ -58,13 +69,16 @@ class ExamSubjectController extends Controller
                 ->exists();
 
             if (!$exists) {
+                $subject = Subject::findOrFail($subjectId);
                 ExamSubject::create([
-                    'exam_id'    => $examId,
-                    'class_id'   => $classId,
-                    'subject_id' => $subjectId,
-                    'full_marks' => $request->input("full_marks.$subjectId", 100),
-                    'pass_marks' => $request->input("pass_marks.$subjectId", 33),
-                    'exam_date'  => $request->input("exam_date.$subjectId"),
+                    'exam_id'         => $examId,
+                    'class_id'        => $classId,
+                    'subject_id'      => $subjectId,
+                    'retained_marks'  => Subject::supportsMark($subject->mark_type, 'written') ? $request->input("retained_marks.$subjectId", 0) : 0,
+                    'mcq_marks'       => Subject::supportsMark($subject->mark_type, 'mcq') ? $request->input("mcq_marks.$subjectId", 0) : 0,
+                    'practical_marks' => Subject::supportsMark($subject->mark_type, 'practical') ? $request->input("practical_marks.$subjectId") : null,
+                    'full_marks'      => $request->input("full_marks.$subjectId", 100),
+                    'pass_marks'      => $request->input("pass_marks.$subjectId", 33),
                 ]);
                 $createdCount++;
             }
@@ -94,10 +108,18 @@ class ExamSubjectController extends Controller
             'exam_id'    => 'required|exists:exams,id',
             'class_id'   => 'required|exists:classes,id',
             'subject_id' => 'required|exists:subjects,id',
+            'retained_marks' => 'required|numeric|min:0',
+            'mcq_marks' => 'required|numeric|min:0',
+            'practical_marks' => 'nullable|numeric|min:0',
             'full_marks' => 'required|numeric|min:1',
             'pass_marks' => 'required|numeric|min:0|lt:full_marks',
             'exam_date'  => 'nullable|date',
         ]);
+        $subject = Subject::findOrFail($validated['subject_id']);
+        $validated['retained_marks'] = Subject::supportsMark($subject->mark_type, 'written') ? $validated['retained_marks'] : 0;
+        $validated['mcq_marks'] = Subject::supportsMark($subject->mark_type, 'mcq') ? $validated['mcq_marks'] : 0;
+        $validated['practical_marks'] = Subject::supportsMark($subject->mark_type, 'practical') ? $validated['practical_marks'] : null;
+
         $examSubject->update($validated);
         return redirect()->route('exam-subjects.index')->with('success', 'Exam subject updated!');
     }

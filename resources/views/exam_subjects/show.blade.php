@@ -19,9 +19,11 @@
                 <dt class="col-sm-3">Exam</dt><dd class="col-sm-9"><strong>{{ $examSubject->exam->name ?? '-' }}</strong></dd>
                 <dt class="col-sm-3">Class</dt><dd class="col-sm-9">{{ $examSubject->classRoom->name ?? '-' }}</dd>
                 <dt class="col-sm-3">Subject</dt><dd class="col-sm-9">{{ $examSubject->subject->name ?? '-' }}</dd>
+                <dt class="col-sm-3">Written Marks</dt><dd class="col-sm-9">{{ $examSubject->retained_marks }}</dd>
+                <dt class="col-sm-3">MCQ Marks</dt><dd class="col-sm-9">{{ $examSubject->mcq_marks }}</dd>
+                <dt class="col-sm-3">Practical Marks</dt><dd class="col-sm-9">{{ $examSubject->practical_marks ?? '-' }}</dd>
                 <dt class="col-sm-3">Full Marks</dt><dd class="col-sm-9">{{ $examSubject->full_marks }}</dd>
                 <dt class="col-sm-3">Pass Marks</dt><dd class="col-sm-9">{{ $examSubject->pass_marks }}</dd>
-                <dt class="col-sm-3">Exam Date</dt><dd class="col-sm-9">{{ $examSubject->exam_date?->format('d M Y') ?? '-' }}</dd>
             </dl>
         </div>
         <div class="card-footer">

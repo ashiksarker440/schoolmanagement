@@ -9,12 +9,25 @@ class ExamSubject extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['exam_id', 'class_id', 'subject_id', 'full_marks', 'pass_marks', 'exam_date'];
+    protected $fillable = [
+        'exam_id',
+        'class_id',
+        'subject_id',
+        'retained_marks',
+        'mcq_marks',
+        'practical_marks',
+        'full_marks',
+        'pass_marks',
+        'exam_date',
+    ];
 
     protected $casts = [
-        'exam_date'  => 'date',
-        'full_marks' => 'decimal:2',
-        'pass_marks' => 'decimal:2',
+        'exam_date'       => 'date',
+        'retained_marks'  => 'decimal:2',
+        'mcq_marks'       => 'decimal:2',
+        'practical_marks' => 'decimal:2',
+        'full_marks'      => 'decimal:2',
+        'pass_marks'      => 'decimal:2',
     ];
 
     public function exam()

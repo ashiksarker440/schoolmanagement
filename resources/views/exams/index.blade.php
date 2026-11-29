@@ -23,35 +23,16 @@
             <table class="table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th>ID</th>
                         <th>Exam Name</th>
-                        <th>Session</th>
-                        <th>Dates</th>
-                        <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($exams as $exam)
                         <tr>
-                            <td>{{ $loop->iteration + ($exams->currentPage() - 1) * $exams->perPage() }}</td>
+                            <td>{{ $exam->id }}</td>
                             <td><strong>{{ $exam->name }}</strong></td>
-                            <td>{{ $exam->session->name ?? '-' }}</td>
-                            <td>
-                                {{ $exam->start_date?->format('d M Y') ?? '-' }}
-                                @if($exam->end_date)
-                                    - {{ $exam->end_date->format('d M Y') }}
-                                @endif
-                            </td>
-                            <td>
-                                @if($exam->status == 'upcoming')
-                                    <span class="badge bg-info">Upcoming</span>
-                                @elseif($exam->status == 'ongoing')
-                                    <span class="badge bg-warning">Ongoing</span>
-                                @else
-                                    <span class="badge bg-success">Completed</span>
-                                @endif
-                            </td>
                             <td>
                                 <a href="{{ route('exams.show', $exam) }}" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
                                 <a href="{{ route('exams.edit', $exam) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
@@ -62,7 +43,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-muted py-4">No exams found.</td></tr>
+                        <tr><td colspan="3" class="text-center text-muted py-4">No exams found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -35,13 +35,21 @@
                         <label>Subject <span class="text-danger">*</span></label>
                         <select name="subject_id" class="form-control" required>
                             @foreach($subjects as $s)
-                                <option value="{{ $s->id }}" @selected(old('subject_id', $examSubject->subject_id) == $s->id)>{{ $s->name }}</option>
+                                <option value="{{ $s->id }}" data-mark-type="{{ $s->mark_type }}" @selected(old('subject_id', $examSubject->subject_id) == $s->id)>{{ $s->name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label>Exam Date</label>
-                        <input type="date" name="exam_date" class="form-control" value="{{ old('exam_date', $examSubject->exam_date?->format('Y-m-d')) }}">
+                        <label>Written Marks <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" name="retained_marks" data-mark="written" class="form-control" value="{{ old('retained_marks', $examSubject->retained_marks) }}" min="0" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>MCQ Marks <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" name="mcq_marks" data-mark="mcq" class="form-control" value="{{ old('mcq_marks', $examSubject->mcq_marks) }}" min="0" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Practical Marks <small class="text-muted">(Optional)</small></label>
+                        <input type="number" step="0.01" name="practical_marks" data-mark="practical" class="form-control" value="{{ old('practical_marks', $examSubject->practical_marks) }}" min="0">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label>Full Marks <span class="text-danger">*</span></label>
@@ -61,3 +69,33 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const subjectSelect = document.querySelector('select[name="subject_id"]');
+        const markInputs = document.querySelectorAll('[data-mark]');
+        const supportedMarks = {
+            '1': ['written'],
+            '2': ['mcq', 'practical'],
+            '3': ['written', 'practical'],
+            '4': ['written', 'mcq'],
+            '5': ['written', 'mcq', 'practical']
+        };
+
+        function updateMarkInputs() {
+            const markType = subjectSelect.selectedOptions[0].dataset.markType;
+
+            markInputs.forEach(function (input) {
+                input.readOnly = !(supportedMarks[markType] || []).includes(input.dataset.mark);
+                if (input.readOnly) {
+                    input.value = '0';
+                }
+            });
+        }
+
+        subjectSelect.addEventListener('change', updateMarkInputs);
+        updateMarkInputs();
+    });
+</script>
+@endpush

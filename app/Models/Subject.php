@@ -33,6 +33,19 @@ class Subject extends Model
         ];
     }
 
+    public static function supportsMark(int|string $markType, string $mark): bool
+    {
+        $supportedMarks = [
+            '1' => ['written'],
+            '2' => ['mcq', 'practical'],
+            '3' => ['written', 'practical'],
+            '4' => ['written', 'mcq'],
+            '5' => ['written', 'mcq', 'practical'],
+        ];
+
+        return in_array($mark, $supportedMarks[(string) $markType] ?? [], true);
+    }
+
     public function examSubjects()
     {
         return $this->hasMany(ExamSubject::class);

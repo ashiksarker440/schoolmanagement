@@ -181,13 +181,22 @@ class StudentController extends Controller
             ->with('success', 'Student updated successfully!');
     }
 
+
     public function destroy(Student $student)
     {
         DB::transaction(function () use ($student) {
-            $student->user->delete();
+
+            // Delete related user if exists
+            if ($student->user) {
+                $student->user->delete();
+            }
+
+            // Delete student
+            $student->delete();
         });
 
         return redirect()->route('students.index')
             ->with('success', 'Student deleted successfully!');
     }
+
 }
